@@ -134,7 +134,7 @@ Open the project root in IntelliJ:
 C:\Users\dhruv\Desktop\signaldesk
 ```
 
-Allow IntelliJ to import the Maven project.
+
 
 ### 3. Configure the database
 

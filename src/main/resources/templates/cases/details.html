@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Case Details | SignalDesk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4" th:with="analysis=${caseDetails.analysisResult}, review=${caseDetails.reviewDecision}">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Case Details</h1>
+            <p class="text-muted mb-0" th:text="${caseDetails.caseId}"></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-secondary" th:href="@{/ui/cases/new}">New Case</a>
+            <a class="btn btn-outline-secondary" th:href="@{/ui/dashboard}">Dashboard</a>
+        </div>
+    </div>
+
+    <div th:if="${flashMessage}" class="alert alert-success" th:text="${flashMessage}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">Metadata</h2>
+                            <span class="badge text-bg-primary" th:text="${caseDetails.status}"></span>
+                        </div>
+                        <small class="text-muted" th:text="${caseDetails.createdAt}"></small>
+                    </div>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Source</dt>
+                        <dd class="col-sm-9" th:text="${caseDetails.source}"></dd>
+                        <dt class="col-sm-3">Updated</dt>
+                        <dd class="col-sm-9" th:text="${caseDetails.updatedAt}"></dd>
+                        <dt class="col-sm-3">Raw Text</dt>
+                        <dd class="col-sm-9"><pre class="mb-0 small bg-light p-3 rounded border" th:text="${caseDetails.rawText}"></pre></dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Live Progress</h2>
+                    <div id="progress-empty" class="text-muted small"
+                         th:if="${caseDetails.status.name() == 'NEW' or caseDetails.status.name() == 'IN_PROGRESS'}">
+                        Waiting for progress events...
+                    </div>
+                    <ul id="progress-list" class="list-group list-group-flush small"></ul>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4" th:if="${analysis != null}">
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 text-muted">Summary</h2>
+                            <p class="mb-0" th:text="${analysis.summary}"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 text-muted">Category</h2>
+                            <div class="fw-semibold" th:text="${analysis.category}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 text-muted">Priority</h2>
+                            <div class="fw-semibold" th:text="${analysis.priority}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 text-muted">Owner</h2>
+                            <div class="fw-semibold" th:text="${analysis.suggestedOwner}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 text-muted">Risk Score</h2>
+                            <div class="fw-semibold" th:text="${analysis.riskScore}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h2 class="h6 text-muted">Confidence</h2>
+                            <div class="fw-semibold" th:text="${analysis.confidenceScore}"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h2 class="h6 text-muted">Suggested Actions</h2>
+                            <pre class="mb-0 small bg-light p-3 rounded border" th:text="${analysis.suggestedActions}"></pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h2 class="h6 text-muted">Draft Reply</h2>
+                            <pre class="mb-0 small bg-light p-3 rounded border" th:text="${analysis.draftReply}"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-secondary" th:if="${analysis == null}">
+                Analysis has not finished yet. Refresh or keep this page open to watch live progress.
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Audit Logs</h2>
+                    <ul class="list-group list-group-flush" th:if="${!#lists.isEmpty(caseDetails.auditLogs)}">
+                        <li class="list-group-item px-0" th:each="log : ${caseDetails.auditLogs}">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <span class="badge rounded-pill text-bg-light border me-2" th:text="${log.stage}"></span>
+                                    <span class="badge rounded-pill me-2"
+                                          th:classappend="${log.severity.name() == 'WARNING'} ? 'text-bg-warning' : (${log.severity.name() == 'ERROR'} ? 'text-bg-danger' : 'text-bg-secondary')"
+                                          th:text="${log.severity}"></span>
+                                    <span th:text="${log.message}"></span>
+                                </div>
+                                <small class="text-muted ms-3" th:text="${log.createdAt}"></small>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="text-muted small" th:if="${#lists.isEmpty(caseDetails.auditLogs)}">No audit logs yet.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Review</h2>
+                    <form th:action="@{/ui/cases/{id}/review(id=${caseDetails.caseId})}" th:object="${reviewDecisionRequest}" method="post">
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="approved" th:field="*{approved}">
+                            <label class="form-check-label" for="approved">Approved</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="finalPriority" class="form-label">Final Priority</label>
+                            <select id="finalPriority" class="form-select" th:field="*{finalPriority}">
+                                <option value="">Select priority</option>
+                                <option value="LOW">LOW</option>
+                                <option value="MEDIUM">MEDIUM</option>
+                                <option value="HIGH">HIGH</option>
+                                <option value="CRITICAL">CRITICAL</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="finalOwner" class="form-label">Final Owner</label>
+                            <input id="finalOwner" type="text" class="form-control" th:field="*{finalOwner}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="editedReply" class="form-label">Edited Reply</label>
+                            <textarea id="editedReply" class="form-control" rows="6" th:field="*{editedReply}"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="reviewerNotes" class="form-label">Reviewer Notes</label>
+                            <textarea id="reviewerNotes" class="form-control" rows="4" th:field="*{reviewerNotes}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Save Review</button>
+                    </form>
+
+                    <div class="mt-4" th:if="${review != null}">
+                        <h3 class="h6 text-muted">Current Review</h3>
+                        <dl class="row mb-0 small">
+                            <dt class="col-5">Approved</dt>
+                            <dd class="col-7" th:text="${review.approved}"></dd>
+                            <dt class="col-5">Reviewed At</dt>
+                            <dd class="col-7" th:text="${review.reviewedAt}"></dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const caseId = /*[[${caseDetails.caseId}]]*/ '';
+    const currentStatus = /*[[${caseDetails.status.name()}]]*/ 'NEW';
+    const progressList = document.getElementById('progress-list');
+    const progressEmpty = document.getElementById('progress-empty');
+
+    function appendProgressEvent(payload, cssClass) {
+        if (progressEmpty) {
+            progressEmpty.remove();
+        }
+        const item = document.createElement('li');
+        item.className = 'list-group-item d-flex justify-content-between align-items-start px-0 ' + (cssClass || '');
+        item.innerHTML = '<div><strong>' + payload.stage + '</strong><div class="text-muted">' + payload.message + '</div></div>'
+            + '<small class="text-muted ms-3">' + payload.timestamp + '</small>';
+        progressList.prepend(item);
+    }
+
+    if (currentStatus === 'NEW' || currentStatus === 'IN_PROGRESS') {
+        const source = new EventSource('/api/cases/' + caseId + '/stream');
+
+        source.addEventListener('progress', function (event) {
+            const payload = JSON.parse(event.data);
+            appendProgressEvent(payload, '');
+            if (payload.stage === 'COMPLETED') {
+                source.close();
+                window.setTimeout(function () {
+                    window.location.reload();
+                }, 1200);
+            }
+        });
+
+        source.addEventListener('error', function (event) {
+            if (event.data) {
+                const payload = JSON.parse(event.data);
+                appendProgressEvent(payload, 'text-danger');
+            }
+            source.close();
+        });
+    }
+</script>
+</body>
+</html>
